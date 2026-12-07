@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cadence RTL-to-GDSII Flow Map, Tcl Suite &amp; Failure Atlas</title>
+  <link rel="stylesheet" href="css/spec.css" />
+</head>
+<body>
+  <!-- Mobile Topbar -->
+  <header class="mobile-topbar">
+    <span class="doc-id">CADENCE-RTL2GDS · STYLUS CUI</span>
+    <button id="mobile-menu-btn" class="btn" type="button">Sections</button>
+  </header>
+
+  <div class="app-shell">
+    <!-- Sticky Left Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="Document Navigation">
+      <div class="sidebar-brand">
+        <div class="doc-id">ASIC-FLOW · STYLUS CUI</div>
+        <h1>Cadence RTL-to-GDSII Map</h1>
+        <p class="sidebar-sub">Genus · Innovus · Tempus · Pegasus</p>
+      </div>
+
+      <div>
+        <div class="sidebar-group-title">Sections</div>
+        <ul class="nav-list">
+          <li><a class="nav-link active" href="#sec-1"><span class="nav-num">01</span>Interactive Flow Map</a></li>
+          <li><a class="nav-link" href="#sec-2"><span class="nav-num">02</span>Cadence Software Suite</a></li>
+          <li><a class="nav-link" href="#sec-3"><span class="nav-num">03</span>Input Files &amp; MMMC</a></li>
+          <li><a class="nav-link" href="#sec-4"><span class="nav-num">04</span>Circuit Failure Atlas</a></li>
+          <li><a class="nav-link" href="#sec-5"><span class="nav-num">05</span>Full Stylus Tcl Scripts</a></li>
+          <li><a class="nav-link" href="#sec-6"><span class="nav-num">06</span>Stylus vs. Legacy UI</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <div class="sidebar-group-title">Map Overlay (Fig 1.1)</div>
+        <div class="quick-toggle-grid">
+          <button type="button" class="toggle-btn active" data-map-mode="pipeline">Pipeline</button>
+          <button type="button" class="toggle-btn" data-map-mode="files">Files</button>
+          <button type="button" class="toggle-btn" data-map-mode="failures">Hotspots</button>
+          <button type="button" class="toggle-btn" data-map-mode="eco">ECO Loops</button>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <button id="theme-toggle" class="btn" type="button">Theme: Paper Spec</button>
+        <a class="btn btn-primary" href="tcl/cadence_rtl2gds_full_flow.tcl" download="cadence_rtl2gds_full_flow.tcl">Download Master .tcl</a>
+      </div>
+    </aside>
+
+    <!-- Main Specification Canvas -->
+    <main class="main-canvas">
+      <div class="spec-container">
+
+        <!-- Header -->
+        <header class="doc-header">
+          <div class="doc-meta-row">
+            <span>TARGET: CADENCE STYLUS COMMON UI (CUI)</span>
+            <span>LEGACY EQUIVALENTS: ANNOTATED</span>
+            <span>SIGNOFF: QUANTUS · TEMPUS · VOLTUS · PEGASUS</span>
+          </div>
+          <h1>Cadence RTL-to-GDSII Full-Flow Map, Tcl Scripts &amp; Circuit Failure Atlas</h1>
+          <p class="doc-lead">
+            End-to-end ASIC physical implementation map from SystemVerilog RTL to tape-out GDSII.
+            Explore every Cadence tool, required PDK &amp; handoff file, MMMC corner binding, real circuit failure modes
+            (negative/positive clock skew, routing congestion, SI crosstalk, IR drop, antenna, DRC/LVS), and production-structured Stylus Tcl scripts.
+          </p>
+          <div class="kpi-strip">
+            <div class="kpi-box">
+              <div class="kpi-label">Flow Stages</div>
+              <div class="kpi-value">9 Stages (RTL → GDSII)</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">Cadence Tools</div>
+              <div class="kpi-value">10 Signoff &amp; P&amp;R Tools</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">Failure Modes</div>
+              <div class="kpi-value">10 Circuit Error Cases</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">Tcl Suite</div>
+              <div class="kpi-value">10 Runnable Templates</div>
+            </div>
+          </div>
+          <div class="header-actions">
+            <a class="btn btn-primary" href="#sec-5">Browse Full Tcl Suite</a>
+            <a class="btn" href="#sec-4">Open Skew &amp; Failure Lab</a>
+            <a class="btn" href="tcl/cadence_rtl2gds_full_flow.tcl" download="cadence_rtl2gds_full_flow.tcl">Download cadence_rtl2gds_full_flow.tcl</a>
+          </div>
+        </header>
+
+        <!-- Section 01: Interactive Flow Map -->
+        <section id="sec-1" class="spec-section">
+          <div class="section-head">
+            <div>
+              <h2><span class="section-num">01</span>Interactive RTL-to-GDSII Flow Map</h2>
+              <p class="section-desc">Click any stage node to inspect its Cadence tool, input/output files, Tcl commands, common circuit failures, and signoff exit gates.</p>
+            </div>
+            <div class="chip-group" id="map-mode-bar">
+              <button type="button" class="chip-btn active" data-map-mode="pipeline">Pipeline &amp; Tools</button>
+              <button type="button" class="chip-btn" data-map-mode="files">Files &amp; Dataflow</button>
+              <button type="button" class="chip-btn" data-map-mode="failures">Failure Hotspots</button>
+              <button type="button" class="chip-btn" data-map-mode="eco">ECO Loops</button>
+            </div>
+          </div>
+
+          <div class="svg-frame">
+            <svg id="flow-map-svg" viewBox="0 0 1100 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cadence RTL-to-GDSII Interactive Flow Map"></svg>
+          </div>
+
+          <!-- Dynamic Stage Inspector -->
+          <div id="stage-inspector" class="inspector-card" aria-live="polite"></div>
+        </section>
+
+        <!-- Section 02: Cadence Software Suite Matrix -->
+        <section id="sec-2" class="spec-section">
+          <div class="section-head">
+            <div>
+              <h2><span class="section-num">02</span>Cadence Software Suite &amp; CLI Matrix</h2>
+              <p class="section-desc">Exact Cadence binaries, UI modes, inputs, outputs, and engineering responsibilities across the ASIC flow.</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="spec-table">
+              <thead>
+                <tr>
+                  <th>Tool</th>
+                  <th>Flow Stage</th>
+                  <th>CLI Invocation</th>
+                  <th>Stylus CUI?</th>
+                  <th>Core Inputs</th>
+                  <th>Key Outputs</th>
+                  <th>Engineering Role</th>
+                </tr>
+              </thead>
+              <tbody id="software-table-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 03: Input Files & MMMC Architecture -->
+        <section id="sec-3" class="spec-section">
+          <div class="section-head">
+            <div>
+              <h2><span class="section-num">03</span>Input Files, PDK Collateral &amp; MMMC Architecture</h2>
+              <p class="section-desc">Filterable map of every design input, foundry PDK deliverable, and inter-tool handoff file.</p>
+            </div>
+            <div class="chip-group" id="file-filter-bar">
+              <button type="button" class="chip-btn active" data-file-cat="all">All (18)</button>
+              <button type="button" class="chip-btn" data-file-cat="Design Inputs">Design Inputs</button>
+              <button type="button" class="chip-btn" data-file-cat="Foundry / PDK Collateral">Foundry / PDK</button>
+              <button type="button" class="chip-btn" data-file-cat="Inter-Tool Handoffs">Inter-Tool Handoffs</button>
+            </div>
+          </div>
+
+          <div class="table-wrap" style="margin-bottom: 18px;">
+            <table class="spec-table">
+              <thead>
+                <tr>
+                  <th>File / Format</th>
+                  <th>Category</th>
+                  <th>Producer</th>
+                  <th>Consumers</th>
+                  <th>Purpose &amp; Contents</th>
+                </tr>
+              </thead>
+              <tbody id="file-table-body"></tbody>
+            </table>
+          </div>
+
+          <!-- Inline SVG: MMMC Binding Diagram -->
+          <div class="code-label"><span>Fig 3.1 · Multi-Mode Multi-Corner (MMMC) Binding in viewDefinition.tcl</span></div>
+          <div class="svg-frame">
+            <svg viewBox="0 0 980 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="MMMC Binding Diagram">
+              <defs>
+                <marker id="arr-mmmc" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                  <path d="M0,1 L7,4 L0,7 Z" fill="var(--ink-muted)" />
+                </marker>
+              </defs>
+              <!-- Library Sets -->
+              <rect x="20" y="18" width="210" height="74" rx="4" fill="var(--c-warn-bg)" stroke="var(--c-warn)" stroke-width="1.5"/>
+              <text x="32" y="38" class="mono" font-size="11" font-weight="700" fill="var(--c-warn)">1. LIBRARY SETS (.lib)</text>
+              <text x="32" y="57" class="mono" font-size="11" fill="var(--ink-primary)">lib_ss_125c (SS, 0.72V, 125C)</text>
+              <text x="32" y="75" class="mono" font-size="11" fill="var(--ink-primary)">lib_ff_m40c (FF, 0.88V, -40C)</text>
+
+              <!-- RC Corners -->
+              <rect x="20" y="112" width="210" height="74" rx="4" fill="var(--c-warn-bg)" stroke="var(--c-warn)" stroke-width="1.5"/>
+              <text x="32" y="132" class="mono" font-size="11" font-weight="700" fill="var(--c-warn)">2. RC CORNERS (qrcTechFile)</text>
+              <text x="32" y="151" class="mono" font-size="11" fill="var(--ink-primary)">rc_cworst_125c (Max Cap/Res)</text>
+              <text x="32" y="169" class="mono" font-size="11" fill="var(--ink-primary)">rc_cbest_m40c  (Min Cap/Res)</text>
+
+              <!-- Delay Corners -->
+              <rect x="285" y="42" width="210" height="122" rx="4" fill="var(--c-pr-bg)" stroke="var(--c-pr)" stroke-width="1.5"/>
+              <text x="297" y="64" class="mono" font-size="11" font-weight="700" fill="var(--c-pr)">3. DELAY CORNERS</text>
+              <text x="297" y="88" class="mono" font-size="11" fill="var(--ink-primary)">dc_setup_ss =</text>
+              <text x="297" y="104" class="mono" font-size="10.5" fill="var(--ink-secondary)">  lib_ss_125c + rc_cworst</text>
+              <text x="297" y="128" class="mono" font-size="11" fill="var(--ink-primary)">dc_hold_ff =</text>
+              <text x="297" y="144" class="mono" font-size="10.5" fill="var(--ink-secondary)">  lib_ff_m40c + rc_cbest</text>
+
+              <!-- Constraint Modes -->
+              <rect x="530" y="18" width="185" height="74" rx="4" fill="var(--c-fe-bg)" stroke="var(--c-fe)" stroke-width="1.5"/>
+              <text x="542" y="38" class="mono" font-size="11" font-weight="700" fill="var(--c-fe)">4. CONSTRAINT MODES</text>
+              <text x="542" y="57" class="mono" font-size="11" fill="var(--ink-primary)">cm_func (func.sdc)</text>
+              <text x="542" y="75" class="mono" font-size="11" fill="var(--ink-primary)">cm_scan (scan.sdc)</text>
+
+              <!-- Analysis Views -->
+              <rect x="755" y="34" width="205" height="140" rx="4" fill="var(--c-so-bg)" stroke="var(--c-so)" stroke-width="1.5"/>
+              <text x="767" y="56" class="mono" font-size="11" font-weight="700" fill="var(--c-so)">5. ANALYSIS VIEWS</text>
+              <text x="767" y="80" class="mono" font-size="11" fill="var(--ink-primary)">-setup: view_func_ss</text>
+              <text x="767" y="96" class="mono" font-size="10.5" fill="var(--ink-secondary)">  (cm_func + dc_setup_ss)</text>
+              <text x="767" y="122" class="mono" font-size="11" fill="var(--ink-primary)">-hold:  view_func_ff</text>
+              <text x="767" y="138" class="mono" font-size="11" fill="var(--ink-primary)">        view_scan_ff</text>
+              <text x="767" y="156" class="mono" font-size="10.5" fill="var(--ink-secondary)">  (dc_hold_ff + func/scan)</text>
+
+              <!-- Arrows -->
+              <path d="M230,55 L280,82" stroke="var(--ink-muted)" stroke-width="1.5" fill="none" marker-end="url(#arr-mmmc)"/>
+              <path d="M230,149 L280,122" stroke="var(--ink-muted)" stroke-width="1.5" fill="none" marker-end="url(#arr-mmmc)"/>
+              <path d="M495,103 L750,103" stroke="var(--ink-muted)" stroke-width="1.5" fill="none" marker-end="url(#arr-mmmc)"/>
+              <path d="M622,92 L622,126 L750,126" stroke="var(--ink-muted)" stroke-width="1.5" fill="none" marker-end="url(#arr-mmmc)"/>
+            </svg>
+          </div>
+        </section>
+
+        <!-- Section 04: Circuit Failure Modes & Interactive Skew Lab -->
+        <section id="sec-4" class="spec-section">
+          <div class="section-head">
+            <div>
+              <h2><span class="section-num">04</span>Circuit Failure Modes &amp; Signoff Error Atlas</h2>
+              <p class="section-desc">Interactive Setup/Hold &amp; Clock Skew simulator plus 10 real ASIC failure modes with report snippets and Stylus Tcl fixes.</p>
+            </div>
+          </div>
+
+          <!-- Interactive Setup/Hold & Clock Skew Simulator -->
+          <div class="skew-lab">
+            <div class="skew-lab-head">
+              <h3>Interactive Lab: Negative vs. Positive Clock Skew (Setup &amp; Hold)</h3>
+              <div class="chip-group" id="skew-presets">
+                <button type="button" class="chip-btn active" data-preset="neg-setup">Negative Skew (Setup Fail)</button>
+                <button type="button" class="chip-btn" data-preset="pos-hold">Positive Skew (Hold Fail)</button>
+                <button type="button" class="chip-btn" data-preset="useful-skew">Useful Skew Rescue</button>
+                <button type="button" class="chip-btn" data-preset="balanced">Zero-Skew Clean</button>
+              </div>
+            </div>
+
+            <div class="sliders-grid">
+              <div class="slider-box">
+                <label><span>Clock Period (T_clk)</span><strong id="val-tclk">1000 ps</strong></label>
+                <input id="sl-tclk" type="range" min="600" max="2000" step="20" value="1000" />
+              </div>
+              <div class="slider-box">
+                <label><span>Launch Clk (T_launch)</span><strong id="val-tlaunch">420 ps</strong></label>
+                <input id="sl-tlaunch" type="range" min="150" max="650" step="10" value="420" />
+              </div>
+              <div class="slider-box">
+                <label><span>Capture Clk (T_cap)</span><strong id="val-tcap">310 ps</strong></label>
+                <input id="sl-tcap" type="range" min="150" max="650" step="10" value="310" />
+              </div>
+              <div class="slider-box">
+                <label><span>Data Delay (T_cq+T_comb)</span><strong id="val-tdata">935 ps</strong></label>
+                <input id="sl-tdata" type="range" min="50" max="1200" step="5" value="935" />
+              </div>
+            </div>
+
+            <div class="svg-frame">
+              <svg id="skew-wave-svg" viewBox="0 0 960 215" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Clock Skew and Setup/Hold Waveform"></svg>
+            </div>
+
+            <div class="skew-metrics" id="skew-metrics"></div>
+          </div>
+
+          <!-- Failure Mode Category Filter -->
+          <div class="map-toolbar">
+            <div class="chip-group" id="failure-filter-bar">
+              <button type="button" class="chip-btn active" data-fail-cat="all">All Errors (10)</button>
+              <button type="button" class="chip-btn" data-fail-cat="Timing & Skew">Timing &amp; Skew</button>
+              <button type="button" class="chip-btn" data-fail-cat="Congestion & Routing">Congestion</button>
+              <button type="button" class="chip-btn" data-fail-cat="Signal Integrity">Signal Integrity</button>
+              <button type="button" class="chip-btn" data-fail-cat="Power & IR/EM">Power &amp; IR/EM</button>
+              <button type="button" class="chip-btn" data-fail-cat="Physical / PV">Physical / PV</button>
+              <button type="button" class="chip-btn" data-fail-cat="Constraints & LEC">Constraints &amp; LEC</button>
+            </div>
+          </div>
+
+          <div id="failure-grid" class="failure-grid"></div>
+        </section>
+
+        <!-- Section 05: Complete Cadence Stylus CUI Tcl Scripts -->
+        <section id="sec-5" class="spec-section">
+          <div class="section-head">
+            <div>
+              <h2><span class="section-num">05</span>Complete Cadence Stylus CUI Tcl Flow Scripts</h2>
+              <p class="section-desc">All 10 production-structured Tcl templates with inline legacy equivalents and troubleshooting guards.</p>
+            </div>
+          </div>
+
+          <div class="tcl-tabs" id="tcl-tabs"></div>
+
+          <div class="tcl-toolbar">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
+              <strong id="tcl-active-filename" class="mono" style="font-size:12.5px;">cadence_rtl2gds_full_flow.tcl</strong>
+              <span id="tcl-active-tool" class="badge badge-fe">Genus + Innovus + Tempus</span>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+              <input id="tcl-search-input" class="tcl-search" type="search" placeholder="Filter/highlight in script..." />
+              <label class="mono" style="font-size:11.5px; display:flex; align-items:center; gap:5px; cursor:pointer;">
+                <input id="tcl-legacy-toggle" type="checkbox" checked /> Highlight Legacy Equiv
+              </label>
+              <button id="tcl-copy-btn" class="btn" type="button">Copy Tcl</button>
+              <a id="tcl-download-btn" class="btn btn-primary" href="tcl/cadence_rtl2gds_full_flow.tcl" download="cadence_rtl2gds_full_flow.tcl">Download .tcl</a>
+            </div>
+          </div>
+
+          <pre id="tcl-code-viewer" class="tcl-viewer"></pre>
+        </section>
+
+        <!-- Section 06: Stylus CUI vs Legacy Command Cheatsheet -->
+        <section id="sec-6" class="spec-section">
+          <div class="section-head">
+            <div>
+              <h2><span class="section-num">06</span>Stylus Common UI vs. Legacy Command Cheatsheet</h2>
+              <p class="section-desc">Quick translation between modern Cadence Stylus CUI commands and older Legacy UI syntax.</p>
+            </div>
+            <input id="legacy-search-input" class="tcl-search" type="search" placeholder="Search command (e.g. write_stream, floorplan)..." />
+          </div>
+          <div class="table-wrap">
+            <table class="spec-table">
+              <thead>
+                <tr>
+                  <th>Operation</th>
+                  <th>Stylus Common UI (Modern)</th>
+                  <th>Legacy UI Equivalent</th>
+                  <th>Tools</th>
+                </tr>
+              </thead>
+              <tbody id="legacy-table-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="js/flow-data.js"></script>
+  <script src="js/tcl-bundle.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
